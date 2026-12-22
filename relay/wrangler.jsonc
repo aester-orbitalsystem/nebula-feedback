@@ -4,6 +4,8 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "preview_urls": false,
+  // Never let an update remove what was set by hand in Cloudflare.
+  "keep_vars": true,
   // Cloudflare's logs can hold IP addresses, so they stay off.
   "observability": { "enabled": false }
 }
