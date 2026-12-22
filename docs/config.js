@@ -2,5 +2,5 @@
 const CONFIG = {
   relay: '',     // address of the Cloudflare Worker, https://....workers.dev
   siteKey: '',   // Turnstile's site key
-  contact: ''    // public address for questions about personal data
+  contact: 'aesterfromorb@gmail.com'   // public address for questions about personal data
 };
