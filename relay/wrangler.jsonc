@@ -1,0 +1,9 @@
+{
+  "name": "nebula-relay",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Cloudflare's logs can hold IP addresses, so they stay off.
+  "observability": { "enabled": false }
+}

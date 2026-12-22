@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Retours sur Nebula</title>
+<meta name="description" content="Report a bug in Nebula or share an idea. No account needed. Signaler un bug ou donner un avis, sans compte.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src https://*.workers.dev; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width">
+<style>
+@font-face{font-family:Inter;src:url(Inter-Regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(Inter-Medium.ttf);font-weight:500;font-display:swap}
+@font-face{font-family:Gilda;src:url(GildaDisplay-Regular.ttf);font-display:swap}
+:root{color-scheme:dark;--bg:#0b0812;--panel:#130e1e;--field:#1b1529;--ink:#ece7f6;--muted:#b3abc7;--line:#352d49;--edge:#7a6e98;--accent:#b47cf5;--fill:#33214f;--bad:#ff9db0}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--ink);text-underline-offset:3px}a:hover{color:var(--accent)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.in{width:min(1120px,100% - 40px);margin-inline:auto}
+.sky{position:relative;isolation:isolate}
+.sky::before{content:"";position:absolute;z-index:-1;inset:0 0 auto 20%;height:min(560px,64vw);min-height:360px;background:url(nebula.jpg) 70% 40%/cover;-webkit-mask:radial-gradient(50% 55% at 50% 45%,#000 30%,#0000);mask:radial-gradient(50% 55% at 50% 45%,#000 30%,#0000)}
+header{display:flex;align-items:center;gap:22px;padding-block:20px}
+header svg{width:150px;flex:none;color:var(--ink)}
+header p{margin:0;padding-left:22px;border-left:1px solid var(--line);font:32px/1 Gilda,Georgia,serif}
+#lang{margin-left:auto;background:var(--bg);border:1px solid var(--edge);border-radius:6px;min-height:44px;padding:0 16px}
+#lang:hover,.pick span:hover{border-color:var(--accent)}
+.hero{padding-block:clamp(48px,9vw,120px) 36px;max-width:640px;margin:0}
+h1{font:400 clamp(36px,6vw,52px)/1.05 Gilda,Georgia,serif;margin:0 0 14px;text-wrap:balance;text-shadow:0 0 24px var(--bg)}
+.hero p{margin:0;font-size:17px;text-shadow:0 0 12px var(--bg),0 0 12px var(--bg)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tabs button{background:#130e1ed9;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;padding:15px 20px;text-align:left;color:var(--muted);font-size:17px;font-weight:500}
+.tabs button:hover{color:var(--ink)}
+.tabs [aria-selected=true]{background:var(--panel);color:var(--ink);box-shadow:inset 0 3px var(--accent)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:0 0 10px 10px;padding:clamp(20px,4vw,40px)}
+form{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px clamp(24px,5vw,56px);align-items:start}
+.col{display:grid;gap:26px}
+label,legend{display:block;font-weight:500;padding:0;margin-bottom:8px}
+small{display:block;font-size:14px;color:var(--muted);font-weight:400}
+input:not([type=radio]),textarea{width:100%;background:var(--field);border:1px solid var(--edge);border-radius:6px;padding:10px 13px;min-height:46px}
+textarea{display:block;min-height:300px;resize:vertical}
+input:focus,textarea:focus{border-color:var(--accent)}
+[aria-invalid=true]{border-color:var(--bad)!important}
+.err{color:var(--bad);margin:8px 0 0;font-size:15px}
+fieldset{border:0;padding:0;margin:0}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick label{margin:0;position:relative;font-weight:400}
+.pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pick span{display:block;border:1px solid var(--edge);border-radius:6px;padding:9px 16px}
+.pick :checked+span{background:var(--fill);border-color:var(--accent)}
+.pick :focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
+.setup div{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:10px;margin-top:8px}
+.setup div label{margin:0;font-weight:400;color:var(--muted);font-size:15px}
+.end{grid-column:1/-1;border-top:1px solid var(--line);padding-top:26px;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center}
+.end small{flex:1 1 320px;max-width:62ch}
+.go{background:var(--fill);border:1px solid var(--accent);border-radius:6px;min-height:50px;padding:10px 32px;font-weight:500}
+.go:hover{background:#452c6b}.go:disabled{opacity:.6;cursor:default}
+.trap{position:absolute;left:-9999px}
+#check:not(:empty){grid-column:1/-1}
+#fail{grid-column:1/-1;border:1px solid var(--bad);border-radius:8px;padding:18px 20px}
+#fail p{margin:0 0 12px}
+#done{padding-block:clamp(16px,5vw,56px);max-width:600px}
+h2{font:400 32px/1.1 Gilda,Georgia,serif;margin:0 0 12px}
+#done p{margin:0 0 24px}
+#data{padding-block:56px 48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:20px 48px}
+dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px 40px;font-size:15px}
+dt{font-weight:500}dd{margin:4px 0 0;color:var(--muted)}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;padding-block:22px}
+@media(max-width:860px){form{grid-template-columns:minmax(0,1fr)}textarea{min-height:190px}}
+@media(max-width:700px){form,#data,dl{grid-template-columns:minmax(0,1fr)}header{gap:14px}header svg{width:112px}header p{font-size:25px;padding-left:14px}#lang{padding:0 12px}.tabs button{padding:13px 14px;font-size:16px}.go{width:100%}textarea{min-height:170px}.sky::before{height:380px;left:0}}
+</style>
+</head>
+<body>
+<div class="sky">
+<header class="in">
+<svg viewBox="0 0 224 72" role="img" aria-label="Orbital System"><g transform="translate(0 6) scale(.86)" fill="none"><path d="M27 40C12 47 0 45 5 35 12 21 47 3 72 2 89 2 88 11 70 22" stroke="currentColor" stroke-width="2.4"/><path d="M46 9C46.6 17.5 47.6 19.6 57 21 47.6 22 46.4 24.4 44.5 37 43.9 24.6 42.6 22.6 33 22.6 42.2 20.8 44 18.4 46 9Z" fill="currentColor"/></g><g fill="currentColor" font-family="Inter,sans-serif" font-size="25" letter-spacing="1.6"><text x="94" y="28">ORBITAL</text><text x="94" y="58">SYSTEM</text></g></svg>
+<p>Nebula</p>
+<button type="button" id="lang" lang="en">English</button>
+</header>
+<main class="in">
+<div class="hero"><h1 id="title"></h1><p id="intro"></p></div>
+<div class="tabs" role="tablist">
+<button type="button" role="tab" id="problem-tab" aria-controls="panel" data-en="Report a problem">Signaler un bug</button>
+<button type="button" role="tab" id="idea-tab" aria-controls="panel" data-en="Share an idea">Donner un avis</button>
+</div>
+<div class="box" id="panel" role="tabpanel">
+<noscript><p>This form needs JavaScript. Ce formulaire a besoin de JavaScript.</p></noscript>
+<form id="form" novalidate>
+<div class="col">
+<div><label for="message" id="message-label"></label><textarea id="message" maxlength="5000" required aria-describedby="message-err"></textarea><p class="err" id="message-err" hidden data-en="Write a few words before sending.">Écris quelques mots avant d'envoyer.</p></div>
+<fieldset data-for="problem"><legend data-en="Does it happen again?">Est-ce que ça se reproduit ?</legend><div class="pick">
+<label><input type="radio" name="often" id="often-always" value="always"><span data-en="Every time">À chaque fois</span></label>
+<label><input type="radio" name="often" id="often-some" value="sometimes"><span data-en="Sometimes">Parfois</span></label>
+<label><input type="radio" name="often" id="often-once" value="once"><span data-en="Only once">Une seule fois</span></label>
+<label><input type="radio" name="often" id="often-unknown" value="unknown"><span data-en="Not tried again">Pas réessayé</span></label></div></fieldset>
+<div data-for="idea"><label for="used" data-en="What did you use Nebula on?">Sur quoi as-tu utilisé Nebula ?</label><input id="used" maxlength="200"><small data-en="Optional. For example: guitar and pads, in FL Studio." style="margin-top:6px">Facultatif. Par exemple : guitare et nappes, dans FL Studio.</small></div>
+</div>
+<div class="col">
+<fieldset class="setup"><legend><span data-en="Your setup">Ta configuration</span><small id="setup-note"></small></legend>
+<div><label for="version">Nebula</label><input id="version" maxlength="60"></div>
+<div data-for="problem"><label for="daw">DAW</label><input id="daw" maxlength="120"></div>
+<div data-for="problem"><label for="system" data-en="System">Système</label><input id="system" maxlength="120"></div>
+<div data-for="problem"><label for="graphics" data-en="Graphics">Carte graph.</label><input id="graphics" maxlength="120"></div>
+<div data-for="problem"><label for="audio">Audio</label><input id="audio" maxlength="120"></div></fieldset>
+<div><label for="email"><span data-en="Your email">Ton e-mail</span><small data-en="Optional, only if you want an answer.">Facultatif, seulement si tu veux une réponse.</small></label><input id="email" type="email" autocomplete="email" maxlength="200" aria-describedby="email-err"><p class="err" id="email-err" hidden data-en="This address looks incomplete. Correct it or leave the field empty.">Cette adresse semble incomplète. Corrige-la ou laisse le champ vide.</p></div>
+</div>
+<div id="fail" role="alert" hidden><p data-en="Your message could not be sent. It is still here: try again in a moment, or copy it and send it to us later.">Ton message n'est pas parti. Il est toujours là : réessaie dans un instant, ou copie-le pour l'envoyer plus tard.</p><button type="button" class="go" id="copy"></button></div>
+<div class="trap" aria-hidden="true"><label for="website">Website</label><input id="website" tabindex="-1" autocomplete="off"></div>
+<div id="check"></div>
+<div class="end"><button class="go" id="send"></button><small><span data-en="Read by ORBITAL SYSTEM only, never published as it is. An automatic check keeps robots out when you send.">Lu uniquement par ORBITAL SYSTEM, jamais publié tel quel. Une vérification automatique écarte les robots à l'envoi.</span> <a href="#data" id="to-data" data-en="Your data">Tes données</a></small></div>
+</form>
+<div id="done" tabindex="-1" hidden><h2 data-en="Thank you, it's sent">Merci, c'est envoyé</h2><p id="done-text"></p><button type="button" class="go" id="again" data-en="Write another message">Écrire un autre message</button></div>
+</div>
+</main>
+</div>
+
+<section id="data" class="in"><h2 data-en="Your data">Tes données</h2><dl>
+<div><dt data-en="Who receives them">Qui les reçoit</dt><dd><span data-en="ORBITAL SYSTEM, who makes Nebula, to fix and improve the plugin (legitimate interest).">ORBITAL SYSTEM, qui développe Nebula, pour corriger et améliorer le plugin (intérêt légitime).</span> <span id="reach"><span data-en="To reach us:">Pour nous joindre :</span> <span id="contact"></span></span></dd></div>
+<div><dt data-en="What is sent">Ce qui est envoyé</dt><dd data-en="Only what you see in the form. Only the message is required. The plugin itself sends nothing.">Seulement ce que tu vois dans le formulaire. Seul le message est obligatoire. Le plugin, lui, n'envoie rien.</dd></div>
+<div><dt data-en="Where they go">Où elles vont</dt><dd data-en="GitHub hosts this page and keeps the messages in a private space. Cloudflare passes them on and blocks robots. Both are American companies and see your IP address; we don't record it.">GitHub héberge cette page et garde les messages dans un espace privé. Cloudflare les transmet et bloque les robots. Ce sont deux sociétés américaines, qui voient ton adresse IP ; nous ne l'enregistrons pas.</dd></div>
+<div><dt data-en="For how long">Combien de temps</dt><dd data-en="Your email is deleted once the subject is closed, and after 12 months at most. The message, without your email, stays as long as it helps to develop Nebula.">Ton e-mail est effacé une fois le sujet clos, et au plus tard après 12 mois. Le message, sans ton e-mail, reste tant qu'il sert au développement de Nebula.</dd></div>
+<div><dt data-en="Your rights">Tes droits</dt><dd><span data-en="You can ask to see, correct or delete your data, or object to its use. You can also complain to the">Tu peux demander à voir, corriger ou effacer tes données, ou t'opposer à leur usage. Tu peux aussi saisir la</span> <a href="https://www.cnil.fr">CNIL</a>.</dd></div>
+<div><dt>Cookies</dt><dd data-en="No advertising and no audience measurement on this page.">Ni publicité ni mesure d'audience sur cette page.</dd></div>
+</dl></section>
+<footer><div class="in"><span>© 2026 ORBITAL SYSTEM</span><a href="https://github.com/orbitalsystembyoka/nebula-granular-fx">Nebula Granular FX</a><a href="https://github.com/orbitalsystembyoka/nebula-granular-fx/blob/main/docs/manual.md" data-en="Manual">Manuel</a></div></footer>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
