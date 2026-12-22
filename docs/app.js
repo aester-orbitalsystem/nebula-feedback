@@ -1,23 +1,14 @@
 {
 const $=id=>document.getElementById(id), all=s=>document.querySelectorAll(s);
 const FIELDS=['version','daw','system','graphics','audio'];
-const T={
- fr:{problem:['Un bug dans Nebula ?','Dis-nous ce qui s\'est passé. Pas de compte à créer, et tu peux écrire en français ou en anglais.','Que s\'est-il passé ?'],
-     idea:['Ton avis sur Nebula','Ce qui te plaît, ce qui manque, ce qui n\'est pas clair. Pas de compte à créer, en français ou en anglais.','Ton avis ou ton idée'],
-     filled:'Rempli par le plugin. Corrige ou efface ce que tu veux.',empty:'Facultatif, mais ça aide beaucoup.',
-     reply:'On te répondra à l\'e-mail que tu as laissé.',none:'On lit tout, même sans pouvoir te répondre.',lost:'Ton message est bien arrivé, mais pas ton e-mail. Si tu veux une réponse, redonne-le dans un nouveau message.',send:'Envoyer',sending:'Envoi…',soon:'Ouvre bientôt',copy:'Copier mon message',copied:'Copié',nocopy:'Copie impossible'},
- en:{problem:['A bug in Nebula?','Tell us what happened. No account needed, and you can write in English or French.','What happened?'],
-     idea:['Your thoughts on Nebula','What you like, what is missing, what is unclear. No account needed, in English or French.','Your opinion or your idea'],
+const T={problem:['A bug in Nebula?','Tell us what happened. No account needed.','What happened?'],
+     idea:['Your thoughts on Nebula','What you like, what is missing, what is unclear. No account needed.','Your opinion or your idea'],
      filled:'Filled in by the plugin. Change or clear anything you want.',empty:'Optional, but it helps a lot.',
-     reply:'We will answer at the email you left.',none:'We read everything, even when we can\'t answer.',lost:'Your message arrived, but not your email. If you want an answer, leave it again in a new message.',send:'Send',sending:'Sending…',soon:'Opening soon',copy:'Copy my message',copied:'Copied',nocopy:'Could not copy'}};
-let lang=(navigator.language||'fr').startsWith('fr')?'fr':'en', tab='problem', filled=false, sending=false, after='none';
-for(const e of all('[data-en]')) e.dataset.fr=e.textContent;
+     reply:'We will answer at the email you left.',none:'We read everything, even when we can\'t answer.',lost:'Your message arrived, but not your email. If you want an answer, leave it again in a new message.',send:'Send',sending:'Sending…',soon:'Opening soon',copy:'Copy my message',copied:'Copied',nocopy:'Could not copy'};
+let tab='problem', filled=false, sending=false, after='none';
 
 function draw(){
-  const t=T[lang];
-  document.documentElement.lang=lang;
-  for(const e of all('[data-en]')) e.textContent=e.dataset[lang];
-  $('lang').textContent=lang==='fr'?'English':'Français'; $('lang').lang=lang==='fr'?'en':'fr';
+  const t=T;
   [$('title').textContent,$('intro').textContent,$('message-label').textContent]=t[tab];
   $('setup-note').textContent=filled?t.filled:t.empty;
   $('done-text').textContent=t[after];
@@ -48,7 +39,6 @@ function text(){
   for(const f of tab==='problem'?FIELDS:['version']) if($(f).value) lines.push(document.querySelector(`label[for=${f}]`).textContent+': '+$(f).value);
   return lines.join('\n');
 }
-$('lang').onclick=()=>{lang=lang==='fr'?'en':'fr';draw()};
 for(const n of ['problem','idea']){
   $(n+'-tab').onclick=()=>{pick(n);history.replaceState(null,'','#'+n)};
   $(n+'-tab').onkeydown=e=>{if(/^Arrow(Left|Right)$/.test(e.key)){const o=$((n==='idea'?'problem':'idea')+'-tab');o.click();o.focus()}};
@@ -64,7 +54,7 @@ function check(){
   });
   return library.then(()=>new Promise((yes,no)=>{
     const box=document.createElement('div'); $('check').replaceChildren(box);
-    const id=turnstile.render(box,{sitekey:CONFIG.siteKey,execution:'execute',appearance:'interaction-only',language:lang,callback:yes,
+    const id=turnstile.render(box,{sitekey:CONFIG.siteKey,execution:'execute',appearance:'interaction-only',language:'en',callback:yes,
       'error-callback':code=>{no(new Error('check-'+code));return true},'timeout-callback':()=>no(new Error('check'))});
     turnstile.execute(id);
   })).finally(()=>$('check').replaceChildren());
@@ -94,7 +84,7 @@ $('form').onsubmit=async e=>{
     sending=false;draw();show(true);$('done').focus();
   }catch(error){sending=false;draw();$('code').textContent=/^[\w-]{1,30}$/.test(error.message)?'('+error.message+')':'(network)';$('fail').hidden=false}
 };
-$('copy').onclick=async()=>{const t=T[lang];try{await navigator.clipboard.writeText(text());$('copy').textContent=t.copied}catch{$('copy').textContent=t.nocopy}};
+$('copy').onclick=async()=>{const t=T;try{await navigator.clipboard.writeText(text());$('copy').textContent=t.copied}catch{$('copy').textContent=t.nocopy}};
 $('again').onclick=()=>{show(false);$('message').focus()};
 $('to-data').onclick=e=>{e.preventDefault();$('data').scrollIntoView()};
 
