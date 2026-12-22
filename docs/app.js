@@ -65,7 +65,7 @@ function check(){
   return library.then(()=>new Promise((yes,no)=>{
     const box=document.createElement('div'); $('check').replaceChildren(box);
     const id=turnstile.render(box,{sitekey:CONFIG.siteKey,execution:'execute',appearance:'interaction-only',language:lang,callback:yes,
-      'error-callback':()=>{no(new Error('check'));return true},'timeout-callback':()=>no(new Error('check'))});
+      'error-callback':code=>{no(new Error('check-'+code));return true},'timeout-callback':()=>no(new Error('check'))});
     turnstile.execute(id);
   })).finally(()=>$('check').replaceChildren());
 }
@@ -86,13 +86,13 @@ $('form').onsubmit=async e=>{
   try{
     data.token=await check();
     const reply=await fetch(CONFIG.relay,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(20000)});
-    if(!reply.ok) throw new Error('relay');
+    if(!reply.ok) throw new Error((await reply.json().catch(()=>({}))).error||'relay-'+reply.status);
     const {email}=await reply.json();
     after=!data.email?'none':email?'reply':'lost';
     for(const id of ['message','used','email']) $(id).value='';
     for(const r of all('[name=often]')) r.checked=false;
     sending=false;draw();show(true);$('done').focus();
-  }catch{sending=false;draw();$('fail').hidden=false}
+  }catch(error){sending=false;draw();$('code').textContent=/^[\w-]{1,30}$/.test(error.message)?'('+error.message+')':'(network)';$('fail').hidden=false}
 };
 $('copy').onclick=async()=>{const t=T[lang];try{await navigator.clipboard.writeText(text());$('copy').textContent=t.copied}catch{$('copy').textContent=t.nocopy}};
 $('again').onclick=()=>{show(false);$('message').focus()};

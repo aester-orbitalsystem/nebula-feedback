@@ -7,7 +7,7 @@ async function setup(o = {}) {
   const worker = (await import(url + '#' + n++)).default, calls = [];
   globalThis.fetch = async (to, init) => {
     const data = JSON.parse(init.body); calls.push({ to, data });
-    if (to.includes('siteverify')) return Response.json({ success: data.response === 'good', hostname: o.host || 'orbitalsystembyoka.github.io' });
+    if (to.includes('siteverify')) return Response.json({ success: data.response === 'good' && !o.secret, 'error-codes': o.secret ? ['invalid-input-secret'] : [], hostname: o.host || 'orbitalsystembyoka.github.io' });
     if (o.down) throw new TypeError('down');
     return to.endsWith('/comments') ? Response.json({}, { status: o.comment || 201 }) : Response.json({ number: 7 }, { status: o.issue || 201 });
   };
@@ -38,6 +38,8 @@ test('refusals write nothing', async () => {
 test('the trap for robots answers yes and does nothing', async () => { const { calls, send } = await setup(); assert.equal((await send({ website: 'x' })).status, 200); assert.equal(calls.length, 0); });
 test('a flood is stopped', async () => { const { send } = await setup(); const s = []; for (let i = 0; i < 12; i++) s.push((await send({})).status); assert.equal(s.filter(x => x === 200).length, 10); assert.equal(s.at(-1), 429); });
 test('failures are told', async () => {
+  assert.deepEqual(await (await (await setup({ secret: true })).send({})).json(), { error: 'secret' });
+  assert.deepEqual(await (await (await setup({ issue: 401 })).send({})).json(), { error: 'inbox-401' });
   assert.equal((await (await setup({ issue: 401 })).send({})).status, 502); assert.equal((await (await setup({ down: true })).send({})).status, 502);
   assert.equal((await (await (await setup({ comment: 500 })).send({ email: 'a@b.fr' })).json()).email, false);
 });

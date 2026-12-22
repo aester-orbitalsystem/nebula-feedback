@@ -32,12 +32,16 @@ function tooMany() {
   return ++count > MAX_PER_MINUTE;
 }
 
+// Something to repair in Cloudflare's settings, not in the message.
+class Setup extends Error {}
+
 async function isPerson(token, secret) {
   if (typeof token !== 'string' || !token || token.length > 2048) return false;
   const reply = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ secret, response: token })
   });
   const result = await reply.json();
+  if (result['error-codes']?.some(code => code.endsWith('-input-secret'))) throw new Setup('secret');
   return result.success === true && result.hostname === new URL(SITE).hostname;
 }
 
@@ -60,6 +64,7 @@ async function receive(request, env) {
   const message = clean(form.message, 5000);
   const email = oneLine(form.email, 200);
   if (!kind || !message || (email && !/^[^\s@]+@[^\s@]+$/.test(email))) return answer(400, { error: 'content' });
+  if (!env.TURNSTILE_SECRET || !env.GITHUB_TOKEN) throw new Setup(env.TURNSTILE_SECRET ? 'no-token' : 'no-secret');
   if (!await isPerson(form.token, env.TURNSTILE_SECRET)) return answer(403, { error: 'check' });
   if (tooMany()) return answer(429, { error: 'busy' });
 
@@ -75,7 +80,7 @@ async function receive(request, env) {
   });
   if (!created.ok) {
     console.error('GitHub refused the message: ' + created.status);
-    return answer(502, { error: 'inbox' });
+    return answer(502, { error: 'inbox-' + created.status });
   }
   // The address goes in a comment of its own, which the inbox deletes later. See cleanup.yml there.
   let kept = false;
@@ -92,6 +97,6 @@ export default {
       return new Response(null, { status: 204, headers: { ...headers, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' } });
     if (request.method !== 'POST') return answer(405, { error: 'method' });
     try { return await receive(request, env); }
-    catch (error) { console.error(error.name); return answer(502, { error: 'relay' }); }
+    catch (error) { console.error(error.name); return answer(502, { error: error instanceof Setup ? error.message : 'relay' }); }
   }
 };
