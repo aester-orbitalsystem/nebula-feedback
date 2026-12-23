@@ -1,6 +1,6 @@
 # Nebula feedback
 
-The page where anyone can [report a bug or share an idea](https://orbitalsystembyoka.github.io/nebula-feedback/) about [Nebula Granular FX](https://github.com/orbitalsystembyoka/nebula-granular-fx), without an account.
+The page where anyone can [report a bug or share an idea](https://aester-orbitalsystem.github.io/nebula-feedback/) about [Nebula Granular FX](https://github.com/aester-orbitalsystem/nebula-granular-fx), without an account.
 
 - `docs/`: the page, served by GitHub Pages. `config.js` holds its public settings.
 - `relay/`: a Cloudflare Worker. It checks that a person is sending, then writes the message in a private repository. Its two keys, `GITHUB_TOKEN` and `TURNSTILE_SECRET`, are kept in Cloudflare and never here.

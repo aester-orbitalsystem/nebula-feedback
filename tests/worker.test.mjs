@@ -1,13 +1,13 @@
 // node --test tests/worker.test.mjs
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 const url = 'data:text/javascript;base64,' + fs.readFileSync(new URL('../relay/worker.js', import.meta.url)).toString('base64');
-const SITE = 'https://orbitalsystembyoka.github.io', env = { GITHUB_TOKEN: 'gh', TURNSTILE_SECRET: 'ts' };
+const SITE = 'https://aester-orbitalsystem.github.io', env = { GITHUB_TOKEN: 'gh', TURNSTILE_SECRET: 'ts' };
 let n = 0;
 async function setup(o = {}) {
   const worker = (await import(url + '#' + n++)).default, calls = [];
   globalThis.fetch = async (to, init) => {
     const data = JSON.parse(init.body); calls.push({ to, data });
-    if (to.includes('siteverify')) return Response.json({ success: data.response === 'good' && !o.secret, 'error-codes': o.secret ? ['invalid-input-secret'] : [], hostname: o.host || 'orbitalsystembyoka.github.io' });
+    if (to.includes('siteverify')) return Response.json({ success: data.response === 'good' && !o.secret, 'error-codes': o.secret ? ['invalid-input-secret'] : [], hostname: o.host || 'aester-orbitalsystem.github.io' });
     if (o.down) throw new TypeError('down');
     return to.endsWith('/comments') ? Response.json({}, { status: o.comment || 201 }) : Response.json({ number: 7 }, { status: o.issue || 201 });
   };

@@ -1,8 +1,8 @@
 // The relay between the feedback page and the private repository. It runs as a Cloudflare Worker.
 // It checks that a person is sending, writes the message as an issue, and keeps nothing.
 // Secrets, set in Cloudflare and never written here: GITHUB_TOKEN, TURNSTILE_SECRET.
-const SITE = 'https://orbitalsystembyoka.github.io';
-const INBOX = 'orbitalsystembyoka/nebula-inbox';
+const SITE = 'https://aester-orbitalsystem.github.io';
+const INBOX = 'aester-orbitalsystem/nebula-inbox';
 const MAX_BODY = 40000, MAX_PER_MINUTE = 10;
 
 const KINDS = { problem: { label: 'bug', name: 'Bug' }, idea: { label: 'enhancement', name: 'Idea' } };
